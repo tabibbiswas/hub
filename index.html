@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Lock In Hub</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#05070a">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Hub">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: mission control for the whole Lock In family
+   IDEA: four nested activity rings, one per app, closing as the day goes well
+   PICTURE: big nested rings + a glowing card per app with today's numbers
+   COLOUR and TYPE: near-black; green habits, cyan focus, yellow goals, gold money, purple brain; Sora + Inter
+   LAYOUT: rings first, then app cards in a grid, settings at the bottom */
+:root{color-scheme:dark;--bg:#05070a;--pn:#0b1016;--pn2:#111923;--ln:#1b2530;--ink:#e9f3ee;--mu:#7f8d96;--g:#22ff88;--c:#2de2e6;--y:#ffd23f;--o:#ff8a1f;--p:#b45cff;--r:#ff3b5c}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;min-height:100vh;padding-bottom:calc(30px + env(safe-area-inset-bottom))}
+body::before{content:"";position:fixed;inset:-20%;z-index:-1;background:radial-gradient(35% 30% at 15% 10%,#22ff881c,transparent 70%),radial-gradient(35% 30% at 85% 20%,#b45cff1c,transparent 70%),radial-gradient(40% 30% at 30% 90%,#2de2e614,transparent 70%),radial-gradient(35% 30% at 90% 80%,#ffd23f12,transparent 70%);animation:drift 20s ease-in-out infinite alternate}
+@keyframes drift{to{transform:translate(3%,-2%) rotate(3deg)}}
+h1,h2,h3,.num{font-family:Sora,Inter,sans-serif}.num{font-variant-numeric:tabular-nums}
+button,a{font:inherit;color:inherit}button{cursor:pointer}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(--g);outline-offset:2px}
+.ic{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.3;stroke-linecap:round;stroke-linejoin:round}
+.muted{color:var(--mu)}.sm{font-size:13px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<style>
+.top{display:flex;align-items:center;gap:8px;max-width:1100px;margin:0 auto;padding:calc(14px + env(safe-area-inset-top)) max(4vw,16px) 6px}
+.logo{display:flex;align-items:center;gap:6px;font:800 20px Sora,sans-serif;white-space:nowrap;margin-right:auto}
+.logo i{width:10px;height:10px;border-radius:50%;animation:pulse 2.4s ease-in-out infinite}
+.logo i:nth-child(1){background:var(--g);box-shadow:0 0 10px var(--g)}.logo i:nth-child(2){background:var(--c);box-shadow:0 0 10px var(--c);animation-delay:.3s}.logo i:nth-child(3){background:var(--y);box-shadow:0 0 10px var(--y);animation-delay:.6s;margin-right:6px}
+@keyframes pulse{50%{transform:scale(.6)}}
+.inst{background:var(--g);color:#03120a;border:0;border-radius:999px;padding:0 14px;height:44px;font-weight:700;box-shadow:0 0 16px #22ff8866;flex:none}.inst[hidden]{display:none}
+.rb{width:44px;height:44px;flex:none;border-radius:50%;border:1px solid var(--ln);background:var(--pn);display:grid;place-items:center;color:var(--mu)}
+main{max-width:1100px;margin:0 auto;padding:8px max(4vw,16px) 24px}
+.card{background:linear-gradient(180deg,var(--pn2),var(--pn));border:1px solid var(--ln);border-radius:22px;padding:18px}
+.hero{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;align-items:center}
+@media(min-width:760px){.hero{grid-template-columns:340px minmax(0,1fr)}}
+.hero h1{margin:0;font-size:clamp(28px,7vw,40px);line-height:1.05}
+.rw{position:relative;width:min(80vw,320px);aspect-ratio:1;margin:0 auto}
+.rings{width:100%;height:100%;transform:rotate(-90deg);overflow:visible}
+.rings circle{fill:none;stroke-linecap:round}
+.rings .t{opacity:.16}
+.rings .p{transition:stroke-dashoffset 1.4s cubic-bezier(.2,.8,.2,1)}
+.rc{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
+.rc b{font:800 clamp(36px,10vw,48px)/1 Sora}.rc small{color:var(--mu);font-size:12px}
+.leg{display:grid;gap:10px}
+.leg div{display:flex;align-items:center;gap:10px;font-size:15px}
+.leg i{width:12px;height:12px;border-radius:50%;flex:none;box-shadow:0 0 8px currentColor}
+.leg span{flex:1}.leg b{font:800 15px Sora}
+.tip{margin-top:14px;padding:12px 14px;border-radius:16px;background:#ffffff06;border:1px solid var(--ln);font-size:14px}
+.tip b{color:var(--g)}
+.sample{margin-top:10px;font-size:13px;color:var(--y)}
+</style>
+<header class="top"><div class="logo"><i></i><i></i><i></i>Lock in hub</div><button class="inst" id="inst" hidden>Install</button><button class="rb" id="ref" aria-label="Refresh"><svg viewBox="0 0 24 24" class="ic"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4.5h4.5"/></svg></button></header>
+
+<style>
+.apps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:14px;margin-top:14px}
+.ap{position:relative;overflow:hidden;background:linear-gradient(180deg,var(--pn2),var(--pn));border:1px solid var(--ln);border-radius:22px;padding:16px 16px 14px;animation:in .5s cubic-bezier(.2,.8,.2,1) backwards}
+@keyframes in{from{opacity:0;transform:translateY(12px)}}
+.ap::before{content:"";position:absolute;inset:0 0 auto;height:3px;background:var(--k);box-shadow:0 0 16px var(--k)}
+.ap::after{content:"";position:absolute;right:-40px;top:-40px;width:140px;height:140px;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--k) 22%,transparent),transparent 70%);pointer-events:none}
+.ah{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.ai{width:40px;height:40px;border-radius:13px;display:grid;place-items:center;flex:none;background:color-mix(in srgb,var(--k) 16%,transparent);color:var(--k);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--k) 45%,transparent)}
+.ah h2{margin:0;font-size:17px;flex:1}
+.go{display:inline-flex;align-items:center;gap:6px;background:var(--k);color:#05070a;border-radius:999px;padding:8px 14px;font-weight:700;font-size:14px;text-decoration:none;min-height:40px;box-shadow:0 0 14px color-mix(in srgb,var(--k) 50%,transparent)}
+.big{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.big b{font:800 clamp(30px,8vw,38px)/1.1 Sora;color:var(--k)}.big span{color:var(--mu);font-size:14px}
+.bar{height:10px;border-radius:9px;background:#141c24;overflow:hidden;margin:10px 0}.bar i{display:block;height:100%;border-radius:9px;background:var(--k);box-shadow:0 0 10px var(--k);transform-origin:left;animation:grow 1.1s cubic-bezier(.2,.8,.2,1) backwards}
+@keyframes grow{from{transform:scaleX(0)}}
+.mini{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
+.mini div{background:#080c11;border:1px solid var(--ln);border-radius:14px;padding:8px 10px}
+.mini small{display:block;font-size:11.5px;color:var(--mu)}.mini b{font:800 16px Sora;white-space:nowrap}
+.list{margin:10px 0 0;padding:0;list-style:none;display:grid;gap:6px}
+.list li{display:flex;align-items:center;gap:8px;font-size:14px}
+.list li i{width:8px;height:8px;border-radius:50%;flex:none;background:var(--d,var(--k));box-shadow:0 0 6px var(--d,var(--k))}
+.list li span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.q{margin:10px 0 0;padding:10px 12px;border-left:3px solid var(--k);background:#ffffff05;border-radius:0 12px 12px 0;font-size:14px}
+.none{color:var(--mu);font-size:14px;margin:4px 0 0}
+.set{margin-top:14px}
+.set h2{font-size:17px;margin:0 0 6px}
+.lr{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:10px;align-items:center;margin:8px 0}
+.lr input{width:100%;background:#080c11;border:1px solid var(--ln);border-radius:12px;color:var(--ink);font:16px Inter;padding:10px 12px}
+.btn{background:var(--g);color:#03120a;border:0;border-radius:999px;padding:12px 20px;font-weight:700;min-height:44px;box-shadow:0 0 20px #22ff8855}
+</style>
+
+<main>
+<section class="card hero" id="hero"></section>
+<div class="apps" id="apps"></div>
+<details class="card set"><summary style="cursor:pointer;font-weight:600;min-height:28px">App links</summary>
+<p class="muted sm">If you named a repo differently, change its link here. Links are relative to your site, so <b>../lockin/</b> means tabibbiswas.github.io/lockin.</p>
+<form id="lf"></form></details>
+</main>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const pad=n=>String(n).padStart(2,'0');
+const K=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const P=k=>{const[a,b,c]=k.split('-').map(Number);return new Date(a,b-1,c||1)};
+const add=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const get=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
+const ICP={hab:'M5 12.5l4.5 4.5L19 7.5',foc:'M12 9v4l2.5 2M9 2h6M12 21a8 8 0 1 0 0-16 8 8 0 0 0 0 16z',goal:'M12 20a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8z',brain:'M9 4a3 3 0 0 0-3 3 3 3 0 0 0-2 5 3 3 0 0 0 2 5 3 3 0 0 0 6 1V6a2 2 0 0 0-3-2zM15 4a3 3 0 0 1 3 3 3 3 0 0 1 2 5 3 3 0 0 1-2 5 3 3 0 0 1-6 1',money:'M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16zM14.5 9.5h-4a1.5 1.5 0 0 0 0 3h3a1.5 1.5 0 0 1 0 3h-4M12 7.5v1.5M12 15.5V17'};
+const ico=k=>`<svg viewBox="0 0 24 24" class="ic"><path d="${ICP[k]}"/></svg>`;
+const LKEY='lockinhub.links';
+const DEFL={habits:'../lockin/',focus:'../focus/',goals:'../lock-in-goals/',brain:'../second-brain/',money:'../lock-in-money/'};
+let L={...DEFL,...(get(LKEY)||{})};
+const NAMES={habits:'Habits',focus:'Focus',goals:'Goals',brain:'Second Brain',money:'Money'};
+
+/* readers: each returns null when that app has no data on this device */
+function readHabits(){const S=get('lockin.v1');if(!S||!Array.isArray(S.habits))return null;const k=K(new Date()),dow=new Date().getDay(),hs=S.habits.filter(h=>!h.archived),lg=(S.log||{})[k]||{};
+ const sched=hs.filter(h=>h.days.includes(dow)&&h.created<=k);let done=0,skip=0;const left=[];
+ sched.forEach(h=>{const v=lg[h.id];if(v==='s')skip++;else if(v>=h.target)done++;else left.push(h)});
+ const streak=h=>{let c=0,d=new Date();const st=dd=>{const kk=K(dd),v=((S.log||{})[kk]||{})[h.id];if(v==='s')return'skip';if(v>=h.target)return'done';if(!h.days.includes(dd.getDay())||kk<h.created)return'off';return'miss'};if(st(d)!=='done')d=add(d,-1);for(let i=0;i<1000;i++){const s=st(d);if(K(d)<h.created)break;if(s==='done')c++;else if(s==='miss')break;d=add(d,-1)}return c};
+ const best=Math.max(0,...hs.map(streak)),n=sched.length-skip;return{p:n?done/n:0,done,n,left,best,sample:!!S.sample}}
+function readFocus(){const S=get('lockinfocus.v1');if(!S||!S.cfg)return null;const k=K(new Date()),h=(S.hist||{})[k]||{f:0,m:0},goal=S.cfg.goal||8;
+ let c=0,d=new Date();if(!((S.hist||{})[K(d)]||{}).f)d=add(d,-1);while(((S.hist||{})[K(d)]||{}).f){c++;d=add(d,-1)}
+ let wk=0;for(let i=0;i<7;i++)wk+=((S.hist||{})[K(add(new Date(),-i))]||{}).m||0;
+ const task=(S.tasks||[]).find(t=>t.id===S.cur&&!t.done);return{p:Math.min(1,h.f/goal),f:h.f,m:h.m,goal,streak:c,wk,task:task&&task.name,running:S.t&&S.t.running,sample:!!S.sample}}
+function readGoals(){const S=get('lockingoals.v1');if(!S||!Array.isArray(S.goals))return null;const t=new Date(),mon=add(new Date(t.getFullYear(),t.getMonth(),t.getDate()),-((t.getDay()+6)%7)),wk=K(mon),ti=(t.getDay()+6)%7;
+ const gs=S.goals.filter(g=>g.week===wk);let a=0,b=0;const today=[];gs.forEach(g=>g.steps.forEach(s=>{b++;if(s.done)a++;else if(s.day===ti||s.day==null||s.day<ti)today.push({t:s.t,c:g.color,late:s.day!=null&&s.day<ti})}));
+ return{p:b?a/b:0,a,b,goals:gs.length,hit:gs.filter(g=>g.steps.length&&g.steps.every(s=>s.done)).length,today,sample:!!S.sample}}
+function readBrain(){const S=get('lockinbrain.v1');if(!S||!Array.isArray(S.notes))return null;const ns=S.notes,todo=ns.filter(n=>n.type==='todo'&&!n.done),old=ns.filter(n=>Date.now()-n.created>864e5);const d=new Date(),f=old.length?old[(d.getFullYear()*400+d.getMonth()*31+d.getDate())%old.length]:null;
+ return{n:ns.length,todo,week:ns.filter(n=>Date.now()-n.created<7*864e5).length,flash:f&&f.text,sample:!!S.sample}}
+function readMoney(){const S=get('lockinmoney.v1');if(!S||!Array.isArray(S.tx))return null;const cur=(S.cfg&&S.cfg.cur)||'₹',bud=(S.cfg&&S.cfg.budget)||0,mk=K(new Date()).slice(0,7),tk=K(new Date());let i=0,e=0,td=0;
+ S.tx.forEach(t=>{if(t.goal||t.d.slice(0,7)!==mk)return;if(t.t==='i')i+=t.a;else{e+=t.a;if(t.d===tk)td+=t.a}});
+ const dim=new Date(new Date().getFullYear(),new Date().getMonth()+1,0).getDate(),dl=dim-new Date().getDate()+1,left=bud-e;
+ const nf=n=>cur+Math.round(Math.abs(n)).toLocaleString(cur==='₹'?'en-IN':'en-US');return{p:bud?Math.max(0,1-e/bud):0,i,e,td,left,bud,safe:dl?left/dl:0,nf,hide:S.cfg&&S.cfg.hide,sample:!!S.sample}}
+
+/* sample snapshot for when nothing is on this device yet */
+const SAMPLE={habits:{p:.62,done:5,n:8,left:[{name:'Journaling',color:'#ff5fd2'},{name:'Read',color:'#ffd23f'},{name:'Plan next day',color:'#22ff88'}],best:25},
+ focus:{p:.375,f:3,m:75,goal:8,streak:6,wk:690,task:'Study chapter 4'},
+ goals:{p:.48,a:7,b:14,goals:3,hit:0,today:[{t:'Test on phone',c:'#22ff88'},{t:'Legs',c:'#ff3b5c'},{t:'Practice paper',c:'#2de2e6',late:true}]},
+ brain:{n:12,todo:[{text:'Upload Lock In Goals to a new repo called goals #apps'}],week:6,flash:'Thumbnail style: dark background, one glowing word, my face on the right #youtube'},
+ money:{p:.48,i:12979,e:7827,td:340,left:7173,bud:15000,safe:478,nf:n=>'₹'+Math.round(Math.abs(n)).toLocaleString('en-IN')}};
+
+let lastP=[0,0,0,0];
+function render(){let D={habits:readHabits(),focus:readFocus(),goals:readGoals(),brain:readBrain(),money:readMoney()};
+ const any=Object.values(D).some(Boolean),demo=!any;if(demo)D=SAMPLE;
+ const H=D.habits,F=D.focus,Gl=D.goals,B=D.brain,M=D.money;
+ const rings=[['Habits today','#22ff88',H?H.p:0,H?`${H.done}/${H.n}`:'–'],['Focus goal','#2de2e6',F?F.p:0,F?`${F.f}/${F.goal}`:'–'],['Week goals','#ffd23f',Gl?Gl.p:0,Gl?Math.round(Gl.p*100)+'%':'–'],['Budget left','#ff8a1f',M?M.p:0,M?Math.round(M.p*100)+'%':'–']];
+ const present=rings.filter((r,i)=>[H,F,Gl,M][i]),score=present.length?Math.round(present.reduce((a,r)=>a+Math.min(1,r[2]),0)/present.length*100):0;
+ const hr=new Date().getHours(),greet=hr<5?'Late night grind':hr<12?'Good morning':hr<17?'Good afternoon':'Good evening';
+ let tip='';if(H&&H.left.length)tip=`Next up: <b>${esc(H.left[0].name)}</b>. ${H.left.length} habit${H.left.length>1?'s':''} left today.`;else if(F&&F.f<F.goal)tip=`Start a focus session. You've done <b>${F.f}</b> of ${F.goal} today.`;else if(Gl&&Gl.today.length)tip=`Knock out <b>${esc(Gl.today[0].t)}</b> for your weekly goals.`;else if(any)tip='Everything is ticking. <b>You are locked in.</b>';
+ const R=[130,108,86,64],W=16;
+ $('#hero').innerHTML=`<div class="rw"><svg viewBox="0 0 300 300" class="rings">${rings.map((r,i)=>{const C=2*Math.PI*R[i];return`<circle cx="150" cy="150" r="${R[i]}" stroke="${r[1]}" stroke-width="${W}" class="t"/><circle id="hr${i}" cx="150" cy="150" r="${R[i]}" stroke="${r[1]}" stroke-width="${W}" class="p" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-lastP[i])}" style="filter:drop-shadow(0 0 6px ${r[1]})"/>`}).join('')}</svg><div class="rc"><b class="num" id="sc">0</b><small>Lock-in score</small></div></div>
+ <div><h1>${greet}</h1><p class="muted" style="margin:4px 0 14px">${new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'})}</p>
+ <div class="leg">${rings.map(r=>`<div style="color:${r[1]}"><i style="background:${r[1]}"></i><span style="color:var(--ink)">${r[0]}</span><b>${r[3]}</b></div>`).join('')}</div>
+ ${tip?`<div class="tip">${tip}</div>`:''}
+ ${demo?'<p class="sample">These are sample numbers. Open your apps on this phone and the hub fills with your real ones.</p>':''}</div>`;
+ const to=rings.map(r=>Math.min(1,r[2]));requestAnimationFrame(()=>requestAnimationFrame(()=>{to.forEach((p,i)=>{const el=$('#hr'+i);if(el)el.style.strokeDashoffset=2*Math.PI*R[i]*(1-p)})}));lastP=to;
+ countUp(score);
+ const link=k=>esc(L[k]||DEFL[k]);
+ const card=(k,c,ic,body,i)=>`<article class="ap" style="--k:${c};animation-delay:${i*70}ms"><div class="ah"><span class="ai">${ico(ic)}</span><h2>${NAMES[k]}</h2><a class="go" href="${link(k)}">Open</a></div>${body}</article>`;
+ const nodata=k=>`<p class="none">Not used on this device yet. Open ${NAMES[k]} once and its numbers show up here.</p>`;
+ const m=v=>M&&M.hide?'••••':M.nf(v);
+ $('#apps').innerHTML=[
+ card('habits','#22ff88','hab',H?`<div class="big"><b class="num">${H.done}/${H.n}</b><span>habits done today</span></div><div class="bar"><i style="width:${H.p*100}%"></i></div><div class="mini"><div><small>Left</small><b>${H.left.length}</b></div><div><small>Best streak</small><b style="color:var(--o)">${H.best}</b></div><div><small>Done</small><b>${Math.round(H.p*100)}%</b></div></div>${H.left.length?`<ul class="list">${H.left.slice(0,3).map(h=>`<li style="--d:${h.color}"><i></i><span>${esc(h.name)}</span></li>`).join('')}</ul>`:''}`:nodata('habits'),0),
+ card('focus','#2de2e6','foc',F?`<div class="big"><b class="num">${Math.floor(F.m/60)}h ${F.m%60}m</b><span>focused today</span></div><div class="bar"><i style="width:${F.p*100}%"></i></div><div class="mini"><div><small>Sessions</small><b>${F.f}/${F.goal}</b></div><div><small>Day streak</small><b style="color:var(--o)">${F.streak}</b></div><div><small>This week</small><b>${Math.round(F.wk/60)}h</b></div></div>${F.task?`<p class="q">Working on: ${esc(F.task)}</p>`:''}${F.running?'<p class="q" style="border-color:var(--g)">A timer is running right now.</p>':''}`:nodata('focus'),1),
+ card('goals','#ffd23f','goal',Gl?`<div class="big"><b class="num">${Math.round(Gl.p*100)}%</b><span>of this week's steps</span></div><div class="bar"><i style="width:${Gl.p*100}%"></i></div><div class="mini"><div><small>Steps</small><b>${Gl.a}/${Gl.b}</b></div><div><small>Goals done</small><b>${Gl.hit}/${Gl.goals}</b></div><div><small>Today</small><b>${Gl.today.length}</b></div></div>${Gl.today.length?`<ul class="list">${Gl.today.slice(0,3).map(s=>`<li style="--d:${s.c}"><i></i><span>${esc(s.t)}${s.late?' <small style="color:var(--o)">(late)</small>':''}</span></li>`).join('')}</ul>`:''}`:nodata('goals'),2),
+ card('money','#ff8a1f','money',M?`<div class="big"><b class="num">${m(Math.abs(M.left))}</b><span>${M.left>=0?'left to spend':'over budget'} this month</span></div><div class="bar"><i style="width:${M.p*100}%"></i></div><div class="mini"><div><small>Earned</small><b style="color:var(--g)">${m(M.i)}</b></div><div><small>Spent</small><b style="color:var(--r)">${m(M.e)}</b></div><div><small>Today</small><b>${m(M.td)}</b></div></div>${M.left>0?`<p class="q">Safe to spend ${m(M.safe)} a day.</p>`:''}`:nodata('money'),3),
+ card('brain','#b45cff','brain',B?`<div class="big"><b class="num">${B.n}</b><span>notes in your brain</span></div><div class="mini"><div><small>Open to-dos</small><b style="color:var(--g)">${B.todo.length}</b></div><div><small>This week</small><b>${B.week}</b></div><div><small>Total</small><b>${B.n}</b></div></div>${B.todo.length?`<ul class="list">${B.todo.slice(0,2).map(t=>`<li style="--d:#22ff88"><i></i><span>${esc(t.text)}</span></li>`).join('')}</ul>`:''}${B.flash?`<p class="q">Flashback: ${esc(B.flash)}</p>`:''}`:nodata('brain'),4)].join('');
+ $('#lf').innerHTML=Object.keys(DEFL).map(k=>`<div class="lr"><label for="l_${k}">${NAMES[k]}</label><input type="text" id="l_${k}" data-k="${k}" value="${esc(L[k])}"></div>`).join('')+'<button class="btn" type="submit">Save links</button>'}
+function countUp(to){const el=$('#sc');if(!el)return;if(matchMedia('(prefers-reduced-motion: reduce)').matches){el.textContent=to;return}const t0=performance.now();const f=t=>{const q=Math.min(1,(t-t0)/1200);el.textContent=Math.round(to*(1-Math.pow(1-q,3)));if(q<1)requestAnimationFrame(f)};requestAnimationFrame(f)}
+
+$('#lf').addEventListener('submit',e=>{e.preventDefault();document.querySelectorAll('#lf input').forEach(i=>{L[i.dataset.k]=i.value.trim()||DEFL[i.dataset.k]});try{localStorage.setItem(LKEY,JSON.stringify(L))}catch(er){}render()});
+$('#ref').addEventListener('click',()=>{lastP=[0,0,0,0];render()});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')render()});
+addEventListener('storage',render);
+render();
+let dpE=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();dpE=e;$('#inst').hidden=false});
+$('#inst').addEventListener('click',async()=>{if(!dpE)return;dpE.prompt();try{await dpE.userChoice}catch(e){}dpE=null;$('#inst').hidden=true});
+addEventListener('appinstalled',()=>{$('#inst').hidden=true});
+try{if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
+}
+</script>
+</body></html>
