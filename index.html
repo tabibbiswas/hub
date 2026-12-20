@@ -108,12 +108,12 @@ const P=k=>{const[a,b,c]=k.split('-').map(Number);return new Date(a,b-1,c||1)};
 const add=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const get=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
-const ICP={hab:'M5 12.5l4.5 4.5L19 7.5',foc:'M12 9v4l2.5 2M9 2h6M12 21a8 8 0 1 0 0-16 8 8 0 0 0 0 16z',goal:'M12 20a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8z',brain:'M9 4a3 3 0 0 0-3 3 3 3 0 0 0-2 5 3 3 0 0 0 2 5 3 3 0 0 0 6 1V6a2 2 0 0 0-3-2zM15 4a3 3 0 0 1 3 3 3 3 0 0 1 2 5 3 3 0 0 1-2 5 3 3 0 0 1-6 1',money:'M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16zM14.5 9.5h-4a1.5 1.5 0 0 0 0 3h3a1.5 1.5 0 0 1 0 3h-4M12 7.5v1.5M12 15.5V17'};
+const ICP={hab:'M5 12.5l4.5 4.5L19 7.5',foc:'M12 9v4l2.5 2M9 2h6M12 21a8 8 0 1 0 0-16 8 8 0 0 0 0 16z',goal:'M12 20a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8z',brain:'M9 4a3 3 0 0 0-3 3 3 3 0 0 0-2 5 3 3 0 0 0 2 5 3 3 0 0 0 6 1V6a2 2 0 0 0-3-2zM15 4a3 3 0 0 1 3 3 3 3 0 0 1 2 5 3 3 0 0 1-2 5 3 3 0 0 1-6 1',log:'M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z',life:'M4 4h4v4H4zM10 4h4v4h-4zM4 10h4v4H4zM10 10h4v4h-4zM4 16h4v4H4zM16 16h4v4h-4zM10 16h4v4h-4z',money:'M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16zM14.5 9.5h-4a1.5 1.5 0 0 0 0 3h3a1.5 1.5 0 0 1 0 3h-4M12 7.5v1.5M12 15.5V17'};
 const ico=k=>`<svg viewBox="0 0 24 24" class="ic"><path d="${ICP[k]}"/></svg>`;
 const LKEY='lockinhub.links';
-const DEFL={habits:'../lockin/',focus:'../focus/',goals:'../lock-in-goals/',brain:'../second-brain/',money:'../lock-in-money/'};
+const DEFL={habits:'../lockin/',focus:'../focus/',goals:'../lock-in-goals/',brain:'../second-brain/',money:'../lock-in-money/',life:'../life/',log:'../log/'};
 let L={...DEFL,...(get(LKEY)||{})};
-const NAMES={habits:'Habits',focus:'Focus',goals:'Goals',brain:'Second Brain',money:'Money'};
+const NAMES={habits:'Habits',focus:'Focus',goals:'Goals',brain:'Second Brain',money:'Money',life:'Life',log:'Log'};
 
 /* readers: each returns null when that app has no data on this device */
 function readHabits(){const S=get('lockin.v1');if(!S||!Array.isArray(S.habits))return null;const k=K(new Date()),dow=new Date().getDay(),hs=S.habits.filter(h=>!h.archived),lg=(S.log||{})[k]||{};
@@ -135,17 +135,26 @@ function readMoney(){const S=get('lockinmoney.v1');if(!S||!Array.isArray(S.tx))r
  const dim=new Date(new Date().getFullYear(),new Date().getMonth()+1,0).getDate(),dl=dim-new Date().getDate()+1,left=bud-e;
  const nf=n=>cur+Math.round(Math.abs(n)).toLocaleString(cur==='₹'?'en-IN':'en-US');return{p:bud?Math.max(0,1-e/bud):0,i,e,td,left,bud,safe:dl?left/dl:0,nf,hide:S.cfg&&S.cfg.hide,sample:!!S.sample}}
 
+function readLife(){const S=get('lockinlife.v1');if(!S||!S.birth)return null;const b=P(S.birth),t=P(K(new Date())),life=S.life||80;
+ const aY=n=>{const x=new Date(b.getFullYear()+n,b.getMonth(),1);x.setDate(Math.min(b.getDate(),new Date(x.getFullYear(),x.getMonth()+1,0).getDate()));return x};
+ let age=t.getFullYear()-b.getFullYear();if(aY(age)>t)age--;const ys=aY(age),nb=aY(age+1),wk=age*52+Math.min(51,Math.floor(Math.round((t-ys)/864e5)/7)),tot=life*52;
+ return{birth:b.getTime(),age,wk,left:Math.max(0,tot-wk),tot,p:Math.min(1,wk/tot),toB:Math.round((nb-t)/864e5),life}}
+function readLog(){const S=get('lockinlog.v1');if(!S||!S.days)return null;const n=new Date(),k=K(n.getHours()<4?add(n,-1):n),has=x=>{const d=S.days[x];return!!d&&(d.items.length>0||d.closed>0||!!d.win||!!d.note)};
+ let d=P(k);if(!has(k))d=add(d,-1);let st=0;while(has(K(d))){st++;d=add(d,-1)}const t=S.days[k]||{items:[],next:[]},y=S.days[K(add(P(k),-1))];
+ return{n:t.items.length,closed:!!t.closed,st,win:t.win||(y&&y.win)||'',plan:(y&&y.next||[]).filter(x=>x&&x.trim()),items:t.items.slice(-3)}}
 /* sample snapshot for when nothing is on this device yet */
 const SAMPLE={habits:{p:.62,done:5,n:8,left:[{name:'Journaling',color:'#ff5fd2'},{name:'Read',color:'#ffd23f'},{name:'Plan next day',color:'#22ff88'}],best:25},
  focus:{p:.375,f:3,m:75,goal:8,streak:6,wk:690,task:'Study chapter 4'},
  goals:{p:.48,a:7,b:14,goals:3,hit:0,today:[{t:'Test on phone',c:'#22ff88'},{t:'Legs',c:'#ff3b5c'},{t:'Practice paper',c:'#2de2e6',late:true}]},
  brain:{n:12,todo:[{text:'Upload Lock In Goals to a new repo called goals #apps'}],week:6,flash:'Thumbnail style: dark background, one glowing word, my face on the right #youtube'},
+ life:{birth:Date.now()-20.01*365.2425*864e5,age:20,wk:1040,left:3120,tot:4160,p:.25,toB:362,life:80},
+ log:{n:4,closed:false,st:6,win:'Shipped the Life app',plan:['Upload life and log to GitHub'],items:[{t:'Built Lock In Log'}]},
  money:{p:.48,i:12979,e:7827,td:340,left:7173,bud:15000,safe:478,nf:n=>'₹'+Math.round(Math.abs(n)).toLocaleString('en-IN')}};
 
-let lastP=[0,0,0,0];
-function render(){let D={habits:readHabits(),focus:readFocus(),goals:readGoals(),brain:readBrain(),money:readMoney()};
+let lastP=[0,0,0,0],lifeT=0;
+function render(){let D={habits:readHabits(),focus:readFocus(),goals:readGoals(),brain:readBrain(),money:readMoney(),life:readLife(),log:readLog()};
  const any=Object.values(D).some(Boolean),demo=!any;if(demo)D=SAMPLE;
- const H=D.habits,F=D.focus,Gl=D.goals,B=D.brain,M=D.money;
+ const Lg=D.log,Lf=D.life,H=D.habits,F=D.focus,Gl=D.goals,B=D.brain,M=D.money;
  const rings=[['Habits today','#22ff88',H?H.p:0,H?`${H.done}/${H.n}`:'–'],['Focus goal','#2de2e6',F?F.p:0,F?`${F.f}/${F.goal}`:'–'],['Week goals','#ffd23f',Gl?Gl.p:0,Gl?Math.round(Gl.p*100)+'%':'–'],['Budget left','#ff8a1f',M?M.p:0,M?Math.round(M.p*100)+'%':'–']];
  const present=rings.filter((r,i)=>[H,F,Gl,M][i]),score=present.length?Math.round(present.reduce((a,r)=>a+Math.min(1,r[2]),0)/present.length*100):0;
  const hr=new Date().getHours(),greet=hr<5?'Late night grind':hr<12?'Good morning':hr<17?'Good afternoon':'Good evening';
@@ -167,7 +176,10 @@ function render(){let D={habits:readHabits(),focus:readFocus(),goals:readGoals()
  card('focus','#2de2e6','foc',F?`<div class="big"><b class="num">${Math.floor(F.m/60)}h ${F.m%60}m</b><span>focused today</span></div><div class="bar"><i style="width:${F.p*100}%"></i></div><div class="mini"><div><small>Sessions</small><b>${F.f}/${F.goal}</b></div><div><small>Day streak</small><b style="color:var(--o)">${F.streak}</b></div><div><small>This week</small><b>${Math.round(F.wk/60)}h</b></div></div>${F.task?`<p class="q">Working on: ${esc(F.task)}</p>`:''}${F.running?'<p class="q" style="border-color:var(--g)">A timer is running right now.</p>':''}`:nodata('focus'),1),
  card('goals','#ffd23f','goal',Gl?`<div class="big"><b class="num">${Math.round(Gl.p*100)}%</b><span>of this week's steps</span></div><div class="bar"><i style="width:${Gl.p*100}%"></i></div><div class="mini"><div><small>Steps</small><b>${Gl.a}/${Gl.b}</b></div><div><small>Goals done</small><b>${Gl.hit}/${Gl.goals}</b></div><div><small>Today</small><b>${Gl.today.length}</b></div></div>${Gl.today.length?`<ul class="list">${Gl.today.slice(0,3).map(s=>`<li style="--d:${s.c}"><i></i><span>${esc(s.t)}${s.late?' <small style="color:var(--o)">(late)</small>':''}</span></li>`).join('')}</ul>`:''}`:nodata('goals'),2),
  card('money','#ff8a1f','money',M?`<div class="big"><b class="num">${m(Math.abs(M.left))}</b><span>${M.left>=0?'left to spend':'over budget'} this month</span></div><div class="bar"><i style="width:${M.p*100}%"></i></div><div class="mini"><div><small>Earned</small><b style="color:var(--g)">${m(M.i)}</b></div><div><small>Spent</small><b style="color:var(--r)">${m(M.e)}</b></div><div><small>Today</small><b>${m(M.td)}</b></div></div>${M.left>0?`<p class="q">Safe to spend ${m(M.safe)} a day.</p>`:''}`:nodata('money'),3),
- card('brain','#b45cff','brain',B?`<div class="big"><b class="num">${B.n}</b><span>notes in your brain</span></div><div class="mini"><div><small>Open to-dos</small><b style="color:var(--g)">${B.todo.length}</b></div><div><small>This week</small><b>${B.week}</b></div><div><small>Total</small><b>${B.n}</b></div></div>${B.todo.length?`<ul class="list">${B.todo.slice(0,2).map(t=>`<li style="--d:#22ff88"><i></i><span>${esc(t.text)}</span></li>`).join('')}</ul>`:''}${B.flash?`<p class="q">Flashback: ${esc(B.flash)}</p>`:''}`:nodata('brain'),4)].join('');
+ card('brain','#b45cff','brain',B?`<div class="big"><b class="num">${B.n}</b><span>notes in your brain</span></div><div class="mini"><div><small>Open to-dos</small><b style="color:var(--g)">${B.todo.length}</b></div><div><small>This week</small><b>${B.week}</b></div><div><small>Total</small><b>${B.n}</b></div></div>${B.todo.length?`<ul class="list">${B.todo.slice(0,2).map(t=>`<li style="--d:#22ff88"><i></i><span>${esc(t.text)}</span></li>`).join('')}</ul>`:''}${B.flash?`<p class="q">Flashback: ${esc(B.flash)}</p>`:''}`:nodata('brain'),4),
+ card('life','#b8ff3d','life',Lf?`<div class="big"><b class="num" id="lifeage">${((Date.now()-Lf.birth)/(365.2425*864e5)).toFixed(7)}</b><span>years old</span></div><div class="bar"><i style="width:${Lf.p*100}%"></i></div><div class="mini"><div><small>Weeks lived</small><b>${Lf.wk.toLocaleString('en-IN')}</b></div><div><small>Weeks left</small><b style="color:var(--o)">${Lf.left.toLocaleString('en-IN')}</b></div><div><small>Birthday in</small><b>${Lf.toB}d</b></div></div><p class="q">${(Lf.p*100).toFixed(1)}% of ${Lf.life} years lived. Make this week count.</p>`:nodata('life'),5),
+ card('log','#ffb020','log',Lg?`<div class="big"><b class="num">${Lg.n}</b><span>${Lg.n===1?'thing':'things'} logged ${new Date().getHours()<4?'last night':'today'}</span></div><div class="mini"><div><small>Night streak</small><b style="color:var(--o)">${Lg.st}</b></div><div><small>Tonight</small><b>${Lg.closed?'Done':'Open'}</b></div><div><small>Today's plan</small><b>${Lg.plan.length}</b></div></div>${Lg.plan.length?`<ul class="list">${Lg.plan.slice(0,3).map(t=>`<li style="--d:#ffb020"><i></i><span>${esc(t)}</span></li>`).join('')}</ul>`:''}${Lg.win?`<p class="q">Best thing: ${esc(Lg.win)}</p>`:''}${!Lg.closed&&new Date().getHours()>=21?'<p class="q" style="border-color:#ffb020">Bedtime soon. Write down your day.</p>':''}`:nodata('log'),6)].join('');
+ cancelAnimationFrame(lifeT);if(Lf){const f=()=>{const el=$('#lifeage');if(!el)return;el.textContent=((Date.now()-Lf.birth)/(365.2425*864e5)).toFixed(7);lifeT=requestAnimationFrame(f)};lifeT=requestAnimationFrame(f)}
  $('#lf').innerHTML=Object.keys(DEFL).map(k=>`<div class="lr"><label for="l_${k}">${NAMES[k]}</label><input type="text" id="l_${k}" data-k="${k}" value="${esc(L[k])}"></div>`).join('')+'<button class="btn" type="submit">Save links</button>'}
 function countUp(to){const el=$('#sc');if(!el)return;if(matchMedia('(prefers-reduced-motion: reduce)').matches){el.textContent=to;return}const t0=performance.now();const f=t=>{const q=Math.min(1,(t-t0)/1200);el.textContent=Math.round(to*(1-Math.pow(1-q,3)));if(q<1)requestAnimationFrame(f)};requestAnimationFrame(f)}
 
